@@ -1,0 +1,4 @@
+from tictactoe.game import new_game
+
+
+new_game()

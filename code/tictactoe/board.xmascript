@@ -1,0 +1,71 @@
+from std.string import to_string
+from tictactoe.const import DRAW, LINES, REVERSED_LOOKUP_ORDER, WIN_O, WIN_X
+
+
+init_board = \= [" ", " ", " ", " ", " ", " ", " ", " ", " "]
+
+
+make_move = \board, index, player = match board: (
+    x::xs -> (
+        if index == 0
+        then player :: xs
+        else x :: make_move(xs, index - 1, player)
+    ),
+    [] -> error "Index out of range",
+)
+
+
+_get_available_moves = \board, list, acc = match list: (
+    x::xs -> _get_available_moves(board, xs, if board @ x == " " then x :: acc else acc),
+    [] -> acc,
+)
+get_available_moves = \board = (
+    _get_available_moves(board, REVERSED_LOOKUP_ORDER, [])
+)
+
+
+_get_winner = \board, line = (
+    if (
+        board @ (line @ 0) == board @ (line @ 1)
+        and board @ (line @ 0) == board @ (line @ 2)
+    )
+    then match board @ (line @ 0): (
+        " " -> DRAW,
+        "0" -> WIN_O,
+        "X" -> WIN_X,
+    )
+    else DRAW
+)
+get_winner = \board = (
+    _get_winner(board, LINES @ 0)
+    or _get_winner(board, LINES @ 1)
+    or _get_winner(board, LINES @ 2)
+    or _get_winner(board, LINES @ 3)
+    or _get_winner(board, LINES @ 4)
+    or _get_winner(board, LINES @ 5)
+    or _get_winner(board, LINES @ 6)
+    or _get_winner(board, LINES @ 7)
+)
+
+
+is_game_end = \board = get_available_moves(board) == []
+is_move_valid = \board, move = move in get_available_moves(board)
+
+
+_separator = "  +---+---+---+\n"
+_render_line = \board, index = (
+    to_string(index) ++ " | "
+    ++ board @ ((LINES @ index) @ 0) ++ " | "
+    ++ board @ ((LINES @ index) @ 1) ++ " | "
+    ++ board @ ((LINES @ index) @ 2) ++ " |\n"
+)
+render_board = \board = (
+    "    0   1   2\n"
+    ++ _separator
+    ++ _render_line(board, 0)
+    ++ _separator
+    ++ _render_line(board, 1)
+    ++ _separator
+    ++ _render_line(board, 2)
+    ++ _separator
+)

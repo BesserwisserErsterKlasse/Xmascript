@@ -1,0 +1,79 @@
+from std.functools import reverse
+
+
+_repeat = \string, n = (
+    if n == 0 then "" else (
+        string ++ repeat(string, n - 1)
+    )
+)
+repeat = \string, n = (
+    if n < 0
+    then error "Cannot repeat \"" ++ string ++ "\" < 0 times"
+    else _repeat(string, n)
+)
+
+
+_join = \string, list, acc = match list: (
+    item::items -> _join(string, items, acc ++ string ++ item),
+    [] -> acc,
+)
+join = \string, list = match list: (
+    item::items -> _join(string, items, item),
+    [] -> "",
+)
+
+
+_digit_to_strings = \d = match d: (
+    0 -> "0",
+    1 -> "1",
+    2 -> "2",
+    3 -> "3",
+    4 -> "4",
+    5 -> "5",
+    6 -> "6",
+    7 -> "7",
+    8 -> "8",
+    9 -> "9",
+)
+_to_string = \n, acc = (
+    if n == 0 then acc else (
+        _to_string(n // 10, _digit_to_strings(n % 10) ++ acc)
+    )
+)
+to_string = \n = (
+    if n == 0 then "0" else (
+        if n > 0 then _to_string(n, "") else (
+            "-" ++ _to_string(-n, "")
+        )
+    )
+)
+
+
+_digit_to_int = \d = match d: (
+    "0" -> 0,
+    "1" -> 1,
+    "2" -> 2,
+    "3" -> 3,
+    "4" -> 4,
+    "5" -> 5,
+    "6" -> 6,
+    "7" -> 7,
+    "8" -> 8,
+    "9" -> 9,
+)
+_to_int = \s, acc = match s: (
+    "" -> acc,
+    d::ds -> (
+        if d not in "0123456789"
+        then error d ++ " is not a digit"
+        else _to_int(ds, acc * 10 + _digit_to_int(d))
+    )
+)
+to_int = \s = match s: (
+    "" -> error "Cannot convert an empty string",
+    d::ds -> match d: (
+        "+" -> _to_int(ds, 0),
+        "-" -> -_to_int(ds, 0),
+        _ -> _to_int(s, 0),
+    )
+)

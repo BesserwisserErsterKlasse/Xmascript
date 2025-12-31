@@ -1,0 +1,44 @@
+from std.functools import count, map, max_of, min_of
+from tictactoe.board import get_available_moves, get_winner, make_move
+from tictactoe.const import DRAW
+
+
+_minimax = \board, player, score, depth = match get_winner(board): (
+    0 -> (
+        if depth == 0
+        then DRAW
+        else match player: (
+            "X" -> max_of(
+                map(
+                    \move = _minimax(make_move(board, move, "X"), "0", score, depth - 1),
+                    get_available_moves(board),
+                )
+            ),
+            "0" -> min_of(
+                map(
+                    \move = _minimax(make_move(board, move, "0"), "X", score, depth - 1),
+                    get_available_moves(board),
+                )
+            ),
+        )
+    ),
+    result -> result,
+)
+_find_best_move = \board, moves, best_score, best_move = (
+    match moves: (
+        current_move::ms -> match _minimax(
+            make_move(board, current_move, "0"), "X", 0, count(board, " ") - 1
+        ): (
+            -1 -> current_move,
+            current_score -> (
+                if current_score < best_score
+                then _find_best_move(board, ms, current_score, current_move)
+                else _find_best_move(board, ms, best_score, best_move)
+            ),
+        ),
+        [] -> best_move,
+    )
+)
+find_best_move = \board = (
+    _find_best_move(board, get_available_moves(board), 2, -1)
+)

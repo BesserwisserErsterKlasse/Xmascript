@@ -1,0 +1,75 @@
+from std.string import to_string
+
+from tictactoe.ai import find_best_move
+from tictactoe.board import (
+    get_winner,
+    init_board,
+    is_game_end,
+    is_move_valid,
+    make_move,
+    render_board,
+)
+from tictactoe.const import (
+    GREETING_STRING,
+    PLAY_AGAIN,
+    PLAYER_TURN,
+    INVALID_MOVE,
+    DRAW,
+    WIN_O,
+    WIN_X,
+)
+from tictactoe.parse import decompose, parse_input
+
+
+ai_turn = \board = match decompose(find_best_move(board)): (
+    [x, y] -> match io_put "AI plays " ++ to_string(x) ++ " " ++ to_string(y) ++ "\n": (
+        _ -> game_loop(make_move(board, x * 3 + y, "0"), "X"),
+    )
+)
+player_turn = \board = match parse_input(io_get PLAYER_TURN): (
+    -1 -> match io_put INVALID_MOVE: (
+        _ -> player_turn(board),
+    ),
+    move -> (
+        if is_move_valid(board, move)
+        then game_loop(make_move(board, move, "X"), "0")
+        else match io_put INVALID_MOVE: (
+            _ -> player_turn(board),
+        )
+    ),
+)
+
+
+final_message = \winner = match winner: (
+    0 -> "Draw",
+    -1 -> "AI wins!",
+    1 -> "You win!",
+)
+play_again = \= match io_get PLAY_AGAIN: (
+    response -> match response @? 0: (
+        "y" -> new_game(),
+        "Y" -> new_game(),
+        _ -> io_put "Goodbye",
+    ),
+)
+game_loop = \board, player = match io_put render_board(board): (
+    _ -> match get_winner(board): (
+        0 -> (
+            if is_game_end(board)
+            then match io_put final_message(0): (
+                _ -> play_again(),
+            )
+            else (
+                if player == "X"
+                then player_turn(board)
+                else ai_turn(board)
+            )
+        ),
+        winner -> match io_put final_message(winner): (
+            _ -> play_again(),
+        ),
+    ),
+)
+new_game = \= match io_put GREETING_STRING: (
+    _ -> game_loop(init_board(), "X"),
+)

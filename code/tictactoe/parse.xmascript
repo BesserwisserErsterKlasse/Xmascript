@@ -1,0 +1,14 @@
+from std.string import to_int
+
+
+parse_input = \input = match input: (
+    x::space::y::empty -> (
+        if space == " " and empty == "" and x in "012" and y in "012"
+        then to_int(x) * 3 + to_int(y)
+        else -1
+    ),
+    _ -> -1,
+)
+
+
+decompose = \n = [n // 3, n % 3]

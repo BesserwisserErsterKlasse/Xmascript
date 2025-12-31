@@ -1,0 +1,5 @@
+bool = \x = not not x
+
+
+True = bool(1)
+False = bool(0)

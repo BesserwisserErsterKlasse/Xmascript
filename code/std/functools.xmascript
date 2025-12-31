@@ -1,0 +1,72 @@
+from std.bool import bool, False, True
+from std.numeric import max, min
+
+
+id = \x = x
+
+
+map = \func, list = match list: (
+    x::xs -> func(x) :: map(func, xs),
+    _ -> [],
+)
+
+
+_foldl = \func, list, initial = match list: (
+    x::xs -> _foldl(func, xs, func(initial, x)),
+    _ -> initial,
+)
+foldl = \func, list = match list: (
+    x::xs -> _foldl(func, xs, x),
+    _ -> error "Cannot fold an empty list",
+)
+
+
+_foldr = \func, list, initial = match list: (
+    x::xs -> _foldr(func, xs, func(x, initial)),
+    _ -> initial,
+)
+foldr = \func, list = match reverse(list): (
+    x::xs -> _foldr(func, xs, x),
+    _ -> error "Cannot fold an empty list",
+)
+
+
+max_of = \list = foldl(max, list)
+min_of = \list = foldl(min, list)
+
+
+all = \list = match list: (
+    [] -> True,
+    _ -> bool(foldr(\x, y = x and y, list)),
+)
+any = \list = match list: (
+    [] -> False,
+    _ -> bool(foldr(\x, y = x or y, list)),
+)
+
+
+_length = \list, n = match list: (
+    _::xs -> _length(xs, n + 1),
+    _ -> n,
+)
+length = \list = _length(list, 0)
+
+
+_reverse = \list, result = match list: (
+    x::xs -> _reverse(xs, x :: result),
+    _ -> result,
+)
+reverse = \list = _reverse(list, [])
+
+
+contains = \list, item = match list: (
+    x::xs -> if x == item then True else contains(xs, item),
+    _ -> False,
+)
+
+
+_count = \list, item, acc = match list: (
+    x::xs -> _count(xs, item, if x == item then acc + 1 else acc),
+    _ -> acc,
+)
+count = \list, item = _count(list, item, 0)

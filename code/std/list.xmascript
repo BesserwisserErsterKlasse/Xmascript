@@ -1,0 +1,10 @@
+head = \list = match list: (
+    x::_ -> x,
+    _ -> error "List is empty",
+)
+
+
+tail = \list = match list: (
+    _::xs -> xs,
+    _ -> error "List is empty",
+)
