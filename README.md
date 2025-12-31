@@ -2,6 +2,128 @@
 
 Xmascript is an interpreted functional programming language implemented for Xmas 2025 in Python 3.14.
 
+## Usage
+
+### 1. What is it
+
+Xmascript is a toy expression-based functional language with immutable values, first-class lambdas, pattern matching, and a tiny standard library. Programs are a sequence of expressions evaluated top-to-bottom.
+
+### 2. How to run
+
+- Put your code in a `.xmascript` file
+- Create a new cell in `xmascript.ipynb`
+- Write there `interpreter.run('path/to/your/main/file.xmascript')`
+- Run the cell
+
+**Note:** `from a.b import x` loads `a/b.xmascript` relative to the main file's directory.
+
+### 3. Core syntax
+
+#### 1. Variables
+
+```xmascript
+x = 42
+msg = "Hello"
+nums = [1, 2, 3]
+nested_list = ["a", [10, 20], "b"]
+```
+
+#### 2. Arithmetic
+
+```xmascript
+a = 7
+b = 3
+sum = a + b        # -> 10
+prod = a * b       # -> 21
+pow = a ** b       # -> 343
+div = a // b       # -> 2
+rem = a % b        # -> 1
+```
+
+#### 3. Functions and calls
+
+```xmascript
+add = \x, y = x + y
+result = add(2, 5)     # -> 7
+```
+
+#### 4. Conditional expressions
+
+```xmascript
+n = 10
+kind = if n % 2 == 0 then "even" else "odd"
+```
+
+#### 5. Lists
+
+```xmascript
+lst = [1, 2, 3]
+first = lst @ 0            # -> 1
+rest = 0 :: lst            # -> [0, 1, 2, 3]
+```
+
+**Note:**  There is also `@?` operator that returns `None`
+instead of raising an error if index is out of bounds.
+
+#### 6. Strings
+
+```xmascript
+name = "John Snow"
+greet = "Hello, " ++ name ++ "!"
+has_no = "no" in name       # -> True
+has_a = "a" in name         # -> False
+```
+
+#### 7. Comparisons & boolean operators
+
+```xmascript
+x = 5
+ok = (x >= 1) and (x <= 10)     # -> True
+nope = (x == 0) or (x == 1)     # -> False
+inverse = not ok                # -> False
+```
+
+#### 8. Pattern matching
+
+```xmascript
+map = \func, list = match list: (
+    x::xs -> func(x) :: map(func, xs),
+    _ -> [],
+)
+
+map(\x = x ** 2, [1, 2, 3, 4, 5])   # -> [1, 4, 9, 16, 25]
+```
+
+#### 9. Destructuring
+
+```xmascript
+[x, y] = [1, 2]             # x = 1, y = 2
+head::tail = [1, 2, 3]      # head = 1, tail = [2, 3]
+```
+
+#### 10. Imports
+
+```xmascript
+from std.string import to_string
+
+
+s = to_string(123)          # -> "123"
+```
+
+#### 11. IO
+
+```xmascript
+name = io_get "Your name: "
+io_put ("Hello, " ++ name)
+```
+
+#### 12. Errors
+
+```xmascript
+fail = \msg = error ("Error: " ++ msg)
+fail("boom")               # -> XmascriptError: boom
+```
+
 ## Formal grammar
 
 This grammar describes the syntax accepted by the tokenizer and the parser.
