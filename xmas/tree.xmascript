@@ -1,0 +1,59 @@
+repeat = \string, n = (
+    if n == 0 then "" else (
+        string ++ repeat(string, n - 1)
+    )
+)
+
+
+build_star = \offset = (
+    repeat(" ", offset) ++ "  *\n"
+    ++ repeat(" ", offset) ++ "*****\n"
+    ++ repeat(" ", offset) ++ " ***\n"
+)
+
+
+_build_tree_body = \size, current_size, body = (
+    if current_size == size then body else (
+        _build_tree_body(
+            size,
+            current_size + 1,
+            (
+                body
+                ++ "\n"
+                ++ (
+                    if current_size % 2 != size % 2
+                    then " "
+                    else ""
+                )
+                ++ repeat(" ", (size - current_size) // 2)
+                ++ repeat("#", current_size)
+            )
+        )
+    )
+)
+build_tree_body = \size = if size == 1 then "#" else (  # pre: size >= 1
+    repeat(" ", size // 2) ++ _build_tree_body(size, 2, "#") ++ "\n"
+)
+
+
+build_bottom = \offset = (
+    repeat(" ", offset) ++ "   ||\n"
+    ++ repeat(" ", offset) ++ "+------+\n"
+    ++ repeat(" ", offset) ++ "| 2026 |\n"
+    ++ repeat(" ", offset) ++ "+------+\n"
+)
+
+
+build_xmas_tree = \size = (
+    if size <= 6 or size % 2 == 0
+    then "Tree size must be and odd number >= 7"
+    else (
+        build_star(size // 2 - 2)
+        ++ build_tree_body(size)
+        ++ build_bottom(size // 2 - 3)
+    )
+)
+
+
+# Build:
+io_put build_xmas_tree(21)
